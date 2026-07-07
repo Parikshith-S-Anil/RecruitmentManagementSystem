@@ -14,13 +14,15 @@ namespace RecruitmentManagementSystem.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly IWebHostEnvironment _env;
+        private readonly IEmailService _emailService;
 
-        public AdminService(ApplicationDbContext context, UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, IWebHostEnvironment env)
+        public AdminService(ApplicationDbContext context, UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, IWebHostEnvironment env, IEmailService emailService)
         {
             _context = context;
             _userManager = userManager;
             _roleManager = roleManager;
             _env = env;
+            _emailService = emailService;
         }
 
         public async Task<DashboardViewModel> GetDashboardDataAsync()
@@ -177,6 +179,19 @@ namespace RecruitmentManagementSystem.Services
             };
 
             _context.QuestionBanks.Add(questionBank);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> DeleteQuestionBankAsync(int id)
+        {
+            var questionBank = await _context.QuestionBanks
+                .Include(q => q.Questions)
+                .FirstOrDefaultAsync(q => q.Id == id);
+            if (questionBank == null) return false;
+
+            _context.Questions.RemoveRange(questionBank.Questions);
+            _context.QuestionBanks.Remove(questionBank);
             await _context.SaveChangesAsync();
             return true;
         }
@@ -479,9 +494,6 @@ namespace RecruitmentManagementSystem.Services
 
             return true;
         }
-
-        private IEmailService _emailService =>
-            new EmailService(new ConfigurationBuilder().Build(), _context);
 
         public async Task<List<FeedbackListViewModel>> GetFeedbacksAsync(DateTime? fromDate = null, DateTime? toDate = null, int? roleId = null)
         {

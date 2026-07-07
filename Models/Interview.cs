@@ -3,7 +3,7 @@ namespace RecruitmentManagementSystem.Models
     public class Interview
     {
         public int Id { get; set; }
-        public string CandidateId { get; set; }
+        public string CandidateId { get; set; } = string.Empty;
         public int JobRoleId { get; set; }
         public string? InterviewerId { get; set; }
         public DateTime ScheduledDate { get; set; }
@@ -15,8 +15,8 @@ namespace RecruitmentManagementSystem.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
 
-        public ApplicationUser Candidate { get; set; }
+        public ApplicationUser Candidate { get; set; } = null!;
         public ApplicationUser? Interviewer { get; set; }
-        public JobRole JobRole { get; set; }
+        public JobRole JobRole { get; set; } = null!;
     }
 }

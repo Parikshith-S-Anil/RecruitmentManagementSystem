@@ -30,9 +30,9 @@ namespace RecruitmentManagementSystem.Controllers
         }
 
         [HttpGet]
-        public IActionResult Register(int? roleId)
+        public async Task<IActionResult> Register(int? roleId)
         {
-            ViewBag.JobRoles = _candidateService.GetActiveJobRolesAsync().Result;
+            ViewBag.JobRoles = await _candidateService.GetActiveJobRolesAsync();
             var model = new CandidateRegisterViewModel();
             if (roleId.HasValue)
                 model.JobRoleId = roleId.Value;
@@ -64,6 +64,13 @@ namespace RecruitmentManagementSystem.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return RedirectToAction("Login", "Account");
 
+            if (await _userManager.IsLockedOutAsync(user))
+            {
+                await _signInManager.SignOutAsync();
+                TempData["Error"] = "Your account has been blocked. Please contact an administrator.";
+                return RedirectToAction("Login", "Account");
+            }
+
             ViewBag.UserName = user.FullName;
             ViewBag.HasActiveAssessment = await _candidateService.HasActiveAssessmentAsync(user.Id);
 
@@ -91,6 +98,13 @@ namespace RecruitmentManagementSystem.Controllers
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return RedirectToAction("Login", "Account");
+
+            if (await _userManager.IsLockedOutAsync(user))
+            {
+                await _signInManager.SignOutAsync();
+                TempData["Error"] = "Your account has been blocked. Please contact an administrator.";
+                return RedirectToAction("Login", "Account");
+            }
 
             try
             {

@@ -61,6 +61,13 @@
                         <a href="/Admin/ExportQuestionBank?questionBankId=@qb.Id" class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-download"></i>
                         </a>
+                        <form asp-action="DeleteQuestionBank" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this question bank and all its questions?');">
+                            <input type="hidden" name="id" value="@qb.Id" />
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>

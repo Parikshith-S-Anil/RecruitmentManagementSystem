@@ -24,9 +24,17 @@ namespace RecruitmentManagementSystem.Repositories
 
         public async Task AddAsync(T entity) => await _dbSet.AddAsync(entity);
 
-        public Task UpdateAsync(T entity) => Task.FromResult(_dbSet.Update(entity));
+        public Task UpdateAsync(T entity)
+        {
+            _dbSet.Update(entity);
+            return Task.CompletedTask;
+        }
 
-        public Task DeleteAsync(T entity) => Task.FromResult(_dbSet.Remove(entity));
+        public Task DeleteAsync(T entity)
+        {
+            _dbSet.Remove(entity);
+            return Task.CompletedTask;
+        }
 
         public async Task SaveAsync() => await _context.SaveChangesAsync();
     }

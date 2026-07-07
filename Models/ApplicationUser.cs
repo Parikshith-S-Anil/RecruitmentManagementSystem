@@ -4,7 +4,7 @@ namespace RecruitmentManagementSystem.Models
 {
     public class ApplicationUser : IdentityUser
     {
-        public string FullName { get; set; }
+        public string FullName { get; set; } = string.Empty;
         public string? MobileNumber { get; set; }
         public string? Place { get; set; }
         public string? CollegeName { get; set; }

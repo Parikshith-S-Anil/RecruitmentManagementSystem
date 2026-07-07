@@ -110,6 +110,18 @@ namespace RecruitmentManagementSystem.Controllers
         }
 
         [Authorize(Roles = "SuperAdmin,HRAdmin,TechnicalAdmin")]
+        [HttpPost]
+        public async Task<IActionResult> DeleteQuestionBank(int id)
+        {
+            var result = await _adminService.DeleteQuestionBankAsync(id);
+            if (result)
+                TempData["Success"] = "Question bank deleted successfully!";
+            else
+                TempData["Error"] = "Question bank not found.";
+            return RedirectToAction("QuestionBanks");
+        }
+
+        [Authorize(Roles = "SuperAdmin,HRAdmin,TechnicalAdmin")]
         [HttpGet]
         public async Task<IActionResult> CreateQuestionBank()
         {

@@ -3,8 +3,8 @@ namespace RecruitmentManagementSystem.Models
     public class JobRole
     {
         public int Id { get; set; }
-        public string RoleName { get; set; }
-        public string Department { get; set; }
+        public string RoleName { get; set; } = string.Empty;
+        public string Department { get; set; } = string.Empty;
         public string? Description { get; set; }
         public string? ExperienceRequired { get; set; }
         public int Duration { get; set; } = 60;

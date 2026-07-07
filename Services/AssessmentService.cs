@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RecruitmentManagementSystem.Data;
 using RecruitmentManagementSystem.Models;
@@ -9,15 +10,24 @@ namespace RecruitmentManagementSystem.Services
     {
         private readonly ApplicationDbContext _context;
         private readonly IEmailService _emailService;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public AssessmentService(ApplicationDbContext context, IEmailService emailService)
+        public AssessmentService(ApplicationDbContext context, IEmailService emailService, UserManager<ApplicationUser> userManager)
         {
             _context = context;
             _emailService = emailService;
+            _userManager = userManager;
         }
 
         public async Task<AssessmentViewModel> StartAssessmentAsync(string userId, int jobRoleId)
         {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                throw new Exception("User not found.");
+
+            if (await _userManager.IsLockedOutAsync(user))
+                throw new Exception("Your account has been blocked. You cannot start an assessment.");
+
             var jobRole = await _context.JobRoles.FindAsync(jobRoleId);
             var existingAssessment = await _context.Assessments
                 .FirstOrDefaultAsync(a => a.CandidateId == userId && a.JobRoleId == jobRoleId && (a.Status == "Pending" || a.Status == "InProgress") && !a.IsTerminated);
@@ -35,7 +45,7 @@ namespace RecruitmentManagementSystem.Services
                 .ToListAsync();
 
             var aptitudeTopics = await _context.QuestionBanks
-                .Where(q => q.JobRoleId == jobRoleId && !q.IsTechnical && q.IsActive)
+                .Where(q => !q.IsTechnical && q.IsActive)
                 .SelectMany(q => q.Questions.Where(qu => qu.IsActive))
                 .OrderBy(r => Guid.NewGuid())
                 .Take(jobRole.AptitudeQuestionCount)
@@ -67,12 +77,8 @@ namespace RecruitmentManagementSystem.Services
                 });
             }
 
-            var user = await _context.Users.FindAsync(userId);
-            if (user != null)
-            {
-                user.Status = "Assessment Started";
-                user.UpdatedAt = DateTime.UtcNow;
-            }
+            user.Status = "Assessment Started";
+            user.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
 

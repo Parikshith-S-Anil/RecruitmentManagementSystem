@@ -34,6 +34,7 @@ namespace RecruitmentManagementSystem.Services
         Task<bool> UpdateSystemSettingAsync(SystemSettingViewModel model);
         Task<SystemSettingViewModel> GetSystemSettingsAsync();
         Task<bool> ToggleUserStatusAsync(string userId);
+        Task<bool> DeleteQuestionBankAsync(int id);
         Task<int> GetActiveAssessmentCountAsync();
         Task<List<Assessment>> GetActiveAssessmentsAsync();
         Task<bool> SendEmailNotificationAsync(string userId, string subject, string body);
