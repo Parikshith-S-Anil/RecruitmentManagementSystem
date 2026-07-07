@@ -1,0 +1,49 @@
+@model RecruitmentManagementSystem.ViewModels.InterviewFeedbackViewModel
+@{
+    ViewData["Title"] = "Interview Feedback";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background-color: #0A2647;">
+                    <h4 class="mb-0"><i class="bi bi-chat-dots me-2"></i>Interview Feedback</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="InterviewFeedback" method="post">
+                        <input type="hidden" asp-for="InterviewId" />
+                        <div class="mb-3">
+                            <label asp-for="Status" class="form-label"></label>
+                            <select asp-for="Status" class="form-select">
+                                <option value="Completed">Completed</option>
+                                <option value="Selected">Selected</option>
+                                <option value="Rejected">Rejected</option>
+                                <option value="Hold">Hold</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Rating" class="form-label">Rating (1-5)</label>
+                            <select asp-for="Rating" class="form-select">
+                                <option value="">Select Rating</option>
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <option value="@i">@i</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Feedback" class="form-label"></label>
+                            <textarea asp-for="Feedback" class="form-control" rows="4"></textarea>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn text-white" style="background-color: #0A2647;">
+                                <i class="bi bi-send me-2"></i>Submit Feedback
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

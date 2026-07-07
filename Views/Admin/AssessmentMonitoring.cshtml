@@ -1,0 +1,48 @@
+@model List<RecruitmentManagementSystem.Models.Assessment>
+@{
+    ViewData["Title"] = "Assessment Monitoring";
+}
+
+<div class="container-fluid mt-4">
+    <h3 style="color: #0A2647;"><i class="bi bi-eye me-2"></i>Live Assessment Monitoring</h3>
+
+    <div class="card shadow mt-3">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead style="background-color: #0A2647; color: white;">
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Role</th>
+                            <th>Started</th>
+                            <th>Duration</th>
+                            <th>Warnings</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model)
+                        {
+                            <tr>
+                                <td>@a.Candidate?.FullName</td>
+                                <td>@a.JobRole?.RoleName</td>
+                                <td>@a.StartTime.ToString("HH:mm:ss")</td>
+                                <td>@a.Duration min</td>
+                                <td>
+                                    <span class="badge bg-@(a.WarningCount >= 3 ? "danger" : a.WarningCount > 0 ? "warning" : "success")">
+                                        @a.WarningCount
+                                    </span>
+                                </td>
+                                <td><span class="badge bg-primary">In Progress</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (!Model.Any())
+                {
+                    <p class="text-muted text-center">No active assessments.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

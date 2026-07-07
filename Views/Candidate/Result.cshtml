@@ -1,0 +1,69 @@
+@model RecruitmentManagementSystem.ViewModels.AssessmentResultViewModel
+@{
+    ViewData["Title"] = "Assessment Result";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header text-white text-center py-4 @(Model.Result == "Pass" ? "bg-success" : "bg-danger")">
+                    <i class="bi @(Model.Result == "Pass" ? "bi-check-circle-fill" : "bi-x-circle-fill")" style="font-size: 3rem;"></i>
+                    <h2 class="mt-2">@Model.Result</h2>
+                </div>
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <h4>@Model.CandidateName</h4>
+                        <p class="text-muted">@Model.Email</p>
+                        <p class="text-muted">@Model.RoleName</p>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-4 text-center">
+                            <div class="p-3" style="background: #e8f0fe; border-radius: 10px;">
+                                <h5 class="text-primary">Technical</h5>
+                                <h3>@Model.TechnicalScore</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="p-3" style="background: #fff3cd; border-radius: 10px;">
+                                <h5 class="text-warning">Aptitude</h5>
+                                <h3>@Model.AptitudeScore</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="p-3" style="background: #d4edda; border-radius: 10px;">
+                                <h5 class="text-success">Total</h5>
+                                <h3>@Model.TotalScore / @Model.TotalQuestions</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="progress mb-4" style="height: 30px;">
+                        <div class="progress-bar @(Model.Result == "Pass" ? "bg-success" : "bg-danger")" 
+                             role="progressbar" style="width: @Model.Percentage%;" 
+                             aria-valuenow="@Model.Percentage" aria-valuemin="0" aria-valuemax="100">
+                            @Model.Percentage.ToString("F2")%
+                        </div>
+                    </div>
+
+                    <div class="alert @(Model.Result == "Pass" ? "alert-success" : "alert-danger")">
+                        <i class="bi @(Model.Result == "Pass" ? "bi-trophy" : "bi-emoji-frown") me-2"></i>
+                        @(Model.Result == "Pass" 
+                            ? "Congratulations on passing the assessment! Our recruitment team will contact you for the interview process." 
+                            : "Thank you for completing the assessment. Unfortunately, you did not meet the passing criteria. We encourage you to apply again in the future.")
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="/Candidate/Portal" class="btn" style="background-color: #0A2647; color: white;">
+                            <i class="bi bi-house-fill me-2"></i>Back to Portal
+                        </a>
+                        <a href="/Candidate/Feedback" class="btn btn-outline-primary">
+                            <i class="bi bi-star me-2"></i>Submit Feedback
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

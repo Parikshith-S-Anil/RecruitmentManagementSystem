@@ -1,0 +1,94 @@
+@model RecruitmentManagementSystem.ViewModels.SystemSettingViewModel
+@{
+    ViewData["Title"] = "System Settings";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background-color: #0A2647;">
+                    <h4 class="mb-0"><i class="bi bi-gear me-2"></i>System Settings</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="SystemSettings" method="post" enctype="multipart/form-data">
+                        <h5 class="mb-3" style="color: #0A2647;">Company Information</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CompanyName" class="form-label"></label>
+                                <input asp-for="CompanyName" class="form-control" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Logo" class="form-label">Company Logo</label>
+                                <input asp-for="Logo" class="form-control" accept="image/*" />
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="CompanyAddress" class="form-label"></label>
+                            <textarea asp-for="CompanyAddress" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <h5 class="mb-3 mt-4" style="color: #0A2647;">Contact Information</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ContactEmail" class="form-label"></label>
+                                <input asp-for="ContactEmail" class="form-control" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ContactPhone" class="form-label"></label>
+                                <input asp-for="ContactPhone" class="form-control" />
+                            </div>
+                        </div>
+
+                        <h5 class="mb-3 mt-4" style="color: #0A2647;">SMTP Settings</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="SmtpServer" class="form-label"></label>
+                                <input asp-for="SmtpServer" class="form-control" />
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label asp-for="SmtpPort" class="form-label"></label>
+                                <input asp-for="SmtpPort" class="form-control" type="number" />
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label asp-for="SmtpUsername" class="form-label"></label>
+                                <input asp-for="SmtpUsername" class="form-control" />
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label asp-for="SmtpPassword" class="form-label"></label>
+                                <input asp-for="SmtpPassword" class="form-control" type="password" />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="FromEmail" class="form-label"></label>
+                                <input asp-for="FromEmail" class="form-control" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="FromName" class="form-label"></label>
+                                <input asp-for="FromName" class="form-control" />
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label asp-for="EnableSsl" class="form-label"></label>
+                                <select asp-for="EnableSsl" class="form-select">
+                                    <option value="true">Yes</option>
+                                    <option value="false">No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label asp-for="WarningLimit" class="form-label">Max Warnings</label>
+                                <input asp-for="WarningLimit" class="form-control" type="number" />
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn text-white" style="background-color: #0A2647;">
+                                <i class="bi bi-save me-2"></i>Save Settings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

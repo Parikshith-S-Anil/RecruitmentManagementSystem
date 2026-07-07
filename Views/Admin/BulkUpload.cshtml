@@ -1,0 +1,35 @@
+@model RecruitmentManagementSystem.ViewModels.BulkUploadViewModel
+@{
+    ViewData["Title"] = "Bulk Upload";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background-color: #0A2647;">
+                    <h4 class="mb-0"><i class="bi bi-upload me-2"></i>Bulk Upload Questions</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>Excel Format:</strong> Question, Option A, Option B, Option C, Option D, Answer, Marks, Difficulty
+                    </div>
+                    <form asp-action="BulkUpload" method="post" enctype="multipart/form-data">
+                        <input type="hidden" asp-for="QuestionBankId" />
+                        <div class="mb-3">
+                            <label asp-for="ExcelFile" class="form-label">Excel File</label>
+                            <input asp-for="ExcelFile" class="form-control" accept=".xlsx,.xls" />
+                            <span asp-validation-for="ExcelFile" class="text-danger"></span>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn text-white" style="background-color: #0A2647;">
+                                <i class="bi bi-upload me-2"></i>Upload
+                            </button>
+                            <a href="/Admin/Questions?questionBankId=@Model.QuestionBankId" class="btn btn-outline-secondary">Back</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

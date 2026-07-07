@@ -1,0 +1,106 @@
+@model RecruitmentManagementSystem.ViewModels.RecruitmentPipelineViewModel
+@{
+    ViewData["Title"] = "Recruitment Pipeline";
+}
+
+<div class="container-fluid mt-4">
+    <h3 style="color: #0A2647;"><i class="bi bi-diagram-3 me-2"></i>Recruitment Pipeline</h3>
+
+    <div class="row mt-4">
+        <div class="col-md-4 mb-3">
+            <div class="card border-secondary h-100">
+                <div class="card-body text-center">
+                    <h1 class="text-secondary">@Model.Registered</h1>
+                    <h6>Registered</h6>
+                    <div class="progress" style="height: 5px;">
+                        <div class="progress-bar bg-secondary" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-info h-100">
+                <div class="card-body text-center">
+                    <h1 class="text-info">@Model.AssessmentStarted</h1>
+                    <h6>Assessment Started</h6>
+                    <div class="progress" style="height: 5px;">
+                        <div class="progress-bar bg-info" style="width: @(Model.Registered > 0 ? (Model.AssessmentStarted * 100 / Model.Registered) : 0)%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-warning h-100">
+                <div class="card-body text-center">
+                    <h1 class="text-warning">@Model.AssessmentCompleted</h1>
+                    <h6>Assessment Completed</h6>
+                    <div class="progress" style="height: 5px;">
+                        <div class="progress-bar bg-warning" style="width: @(Model.Registered > 0 ? (Model.AssessmentCompleted * 100 / Model.Registered) : 0)%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <div class="card border-success h-100">
+                <div class="card-body text-center">
+                    <h1 class="text-success">@Model.AssessmentPassed</h1>
+                    <h6>Passed Assessment</h6>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-primary h-100">
+                <div class="card-body text-center">
+                    <h1 class="text-primary">@Model.InterviewScheduled</h1>
+                    <h6>Interview Scheduled</h6>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-info h-100">
+                <div class="card-body text-center">
+                    <h1 class="text-info">@Model.InterviewCompleted</h1>
+                    <h6>Interview Completed</h6>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-success h-100">
+                <div class="card-body text-center">
+                    <h1 class="text-success">@Model.Selected</h1>
+                    <h6>Selected</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow mt-4">
+        <div class="card-body">
+            <canvas id="pipelineChart" height="100"></canvas>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const ctx = document.getElementById('pipelineChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Registered', 'Started', 'Completed', 'Passed', 'Interview Scheduled', 'Interview Done', 'Selected'],
+                datasets: [{
+                    label: 'Candidates',
+                    data: [@Model.Registered, @Model.AssessmentStarted, @Model.AssessmentCompleted, @Model.AssessmentPassed, @Model.InterviewScheduled, @Model.InterviewCompleted, @Model.Selected],
+                    backgroundColor: ['#6c757d', '#17a2b8', '#ffc107', '#28a745', '#007bff', '#17a2b8', '#28a745']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } }
+            }
+        });
+    </script>
+}

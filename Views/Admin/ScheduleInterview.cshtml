@@ -1,0 +1,86 @@
+@model RecruitmentManagementSystem.ViewModels.InterviewScheduleViewModel
+@{
+    ViewData["Title"] = "Schedule Interview";
+    var candidates = ViewBag.Candidates as List<RecruitmentManagementSystem.ViewModels.CandidateListViewModel>;
+    var roles = ViewBag.Roles as List<RecruitmentManagementSystem.ViewModels.JobRoleViewModel>;
+    var interviewers = ViewBag.Interviewers as List<RecruitmentManagementSystem.ViewModels.UserManagementViewModel>;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background-color: #0A2647;">
+                    <h4 class="mb-0"><i class="bi bi-calendar-plus me-2"></i>Schedule Interview</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="ScheduleInterview" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <div class="mb-3">
+                            <label asp-for="CandidateId" class="form-label">Candidate</label>
+                            <select asp-for="CandidateId" class="form-select">
+                                <option value="">Select Candidate</option>
+                                @if (candidates != null)
+                                {
+                                    foreach (var c in candidates)
+                                    {
+                                        <option value="@c.UserId">@c.FullName - @c.Email</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="CandidateId" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="JobRoleId" class="form-label">Job Role</label>
+                            <select asp-for="JobRoleId" class="form-select">
+                                <option value="">Select Role</option>
+                                @if (roles != null)
+                                {
+                                    foreach (var r in roles)
+                                    {
+                                        <option value="@r.Id">@r.RoleName</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="InterviewerId" class="form-label">Interviewer</label>
+                            <select asp-for="InterviewerId" class="form-select">
+                                <option value="">Select Interviewer</option>
+                                @if (interviewers != null)
+                                {
+                                    foreach (var iv in interviewers)
+                                    {
+                                        <option value="@iv.UserId">@iv.FullName - @iv.Email</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="InterviewerId" class="text-danger"></span>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ScheduledDate" class="form-label"></label>
+                                <input asp-for="ScheduledDate" class="form-control" type="date" />
+                                <span asp-validation-for="ScheduledDate" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ScheduledTime" class="form-label"></label>
+                                <input asp-for="ScheduledTime" class="form-control" type="time" />
+                                <span asp-validation-for="ScheduledTime" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="MeetingLink" class="form-label">Meeting Link (optional)</label>
+                            <input asp-for="MeetingLink" class="form-control" />
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn text-white" style="background-color: #0A2647;">
+                                <i class="bi bi-calendar-check me-2"></i>Schedule
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

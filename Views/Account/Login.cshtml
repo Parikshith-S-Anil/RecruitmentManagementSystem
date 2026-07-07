@@ -1,0 +1,358 @@
+@model RecruitmentManagementSystem.ViewModels.CandidateLoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+@section Styles {
+    <style>
+        .auth-wrapper {
+            min-height: calc(100vh - 80px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81, #0f172a);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            position: relative;
+            overflow: hidden;
+            padding: 2rem;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Animated background elements */
+        .auth-wrapper::before,
+        .auth-wrapper::after {
+            content: '';
+            position: absolute;
+            width: 40vw;
+            height: 40vw;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            animation: float 10s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        .auth-wrapper::before {
+            background: #38bdf8;
+            top: -10vw;
+            left: -10vw;
+        }
+
+        .auth-wrapper::after {
+            background: #818cf8;
+            bottom: -10vw;
+            right: -10vw;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5vw, 5vw) scale(1.1); }
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 450px;
+            z-index: 1;
+            padding: 3rem;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Shimmer effect on card */
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.05), transparent);
+            transform: skewX(-20deg);
+            animation: shimmer 8s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            20% { left: 200%; }
+            100% { left: 200%; }
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .auth-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.5);
+            transform: rotate(-5deg);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .auth-card:hover .auth-icon {
+            transform: rotate(5deg) scale(1.1);
+        }
+
+        .auth-header h3 {
+            font-weight: 700;
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .auth-header p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        /* Floating Label Inputs */
+        .form-floating {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-floating .form-control {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            height: 60px;
+            padding: 1rem 1.25rem 0.5rem 3rem; /* padding-left for icon */
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-floating .form-control:focus {
+            background: rgba(15, 23, 42, 0.6);
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+        }
+
+        .form-floating .form-control::placeholder {
+            color: transparent;
+        }
+
+        .form-floating label {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            padding: 1rem 1.25rem 1rem 3rem;
+            pointer-events: none;
+            border: 1px solid transparent;
+            transform-origin: 0 0;
+            transition: opacity .1s ease-in-out,transform .1s ease-in-out;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-floating .form-control:focus ~ label,
+        .form-floating .form-control:not(:placeholder-shown) ~ label {
+            transform: scale(.85) translateY(-0.6rem) translateX(-2.5rem);
+            color: #38bdf8;
+            background: transparent;
+            height: auto;
+            padding: 0;
+            margin-left: 3rem;
+            margin-top: 0.2rem;
+            align-items: flex-start;
+        }
+
+        .input-icon-wrapper {
+            position: absolute;
+            left: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none;
+            transition: color 0.3s;
+            z-index: 2;
+        }
+
+        .form-floating .form-control:focus ~ .input-icon-wrapper {
+            color: #38bdf8;
+        }
+
+        .auth-btn {
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 14px;
+            width: 100%;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 60%);
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.3s ease;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(56, 189, 248, 0.4);
+            color: white;
+        }
+
+        .auth-btn:hover::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .auth-links {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .auth-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.2s;
+            font-weight: 500;
+        }
+
+        .auth-links a:hover {
+            color: #38bdf8;
+        }
+
+        .auth-links a.register-link {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .auth-links a.register-link:hover {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: rgba(56, 189, 248, 0.3);
+            color: #38bdf8;
+        }
+
+        .custom-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .custom-checkbox .form-check-input {
+            background-color: rgba(15, 23, 42, 0.4);
+            border-color: rgba(255, 255, 255, 0.2);
+            width: 1.2em;
+            height: 1.2em;
+            margin-top: 0;
+            cursor: pointer;
+        }
+        .custom-checkbox .form-check-input:checked {
+            background-color: #38bdf8;
+            border-color: #38bdf8;
+        }
+        .custom-checkbox .form-check-label {
+            color: #94a3b8;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .text-danger { color: #f87171 !important; font-size: 0.85rem; margin-top: 0.25rem; display: block; }
+        .validation-summary-errors {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            color: #f87171;
+        }
+        .validation-summary-errors ul { margin-bottom: 0; padding-left: 1.25rem; }
+    </style>
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card animate-fade-in">
+        <div class="auth-header">
+            <div class="auth-icon">
+                <i class="bi bi-person-bounding-box"></i>
+            </div>
+            <h3>Welcome Back</h3>
+            <p>Access your recruitment portal</p>
+        </div>
+
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <div class="form-floating">
+                <input asp-for="Email" class="form-control" placeholder="Email Address" />
+                <label asp-for="Email">Email Address</label>
+                <div class="input-icon-wrapper"><i class="bi bi-envelope"></i></div>
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-floating">
+                <input asp-for="Password" class="form-control" placeholder="Password" />
+                <label asp-for="Password">Password</label>
+                <div class="input-icon-wrapper"><i class="bi bi-lock"></i></div>
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="form-check custom-checkbox mb-4">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label">Remember me for 30 days</label>
+            </div>
+
+            <button type="submit" class="auth-btn">
+                <span>Sign In</span>
+                <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+        </form>
+
+        <div class="auth-links">
+            <a href="/Account/ForgotPassword"><i class="bi bi-key me-1"></i>Forgot Password?</a>
+            <a href="/Candidate/Register" class="register-link"><i class="bi bi-person-plus"></i>Create Account</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

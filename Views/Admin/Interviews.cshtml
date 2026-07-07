@@ -1,0 +1,63 @@
+@model List<RecruitmentManagementSystem.ViewModels.InterviewListViewModel>
+@{
+    ViewData["Title"] = "Interviews";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 style="color: #0A2647;"><i class="bi bi-calendar-check me-2"></i>Interviews</h3>
+        <a href="/Admin/ScheduleInterview" class="btn" style="background-color: #0A2647; color: white;">
+            <i class="bi bi-plus-lg me-2"></i>Schedule Interview
+        </a>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead style="background-color: #0A2647; color: white;">
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Role</th>
+                            <th>Interviewer</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var i in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@i.CandidateName</strong><br />
+                                    <small class="text-muted">@i.CandidateEmail</small>
+                                </td>
+                                <td>@i.RoleName</td>
+                                <td>@i.InterviewerName</td>
+                                <td>@i.ScheduledDate.ToString("dd-MMM-yyyy")</td>
+                                <td>@i.ScheduledTime.ToString(@"hh\:mm")</td>
+                                <td>
+                                    <span class="badge bg-@(i.Status switch {
+                                        "Scheduled" => "warning",
+                                        "Completed" => "info",
+                                        "Selected" => "success",
+                                        "Rejected" => "danger",
+                                        "Hold" => "secondary",
+                                        _ => "primary"
+                                    })">@i.Status</span>
+                                </td>
+                                <td>
+                                    <a href="/Admin/InterviewFeedback/@i.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-chat-dots"></i> Feedback
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

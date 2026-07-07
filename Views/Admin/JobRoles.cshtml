@@ -1,0 +1,60 @@
+@model List<RecruitmentManagementSystem.ViewModels.JobRoleViewModel>
+@{
+    ViewData["Title"] = "Job Roles";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 style="color: #0A2647;"><i class="bi bi-briefcase me-2"></i>Job Roles</h3>
+        <a href="/Admin/CreateJobRole" class="btn" style="background-color: #0A2647; color: white;">
+            <i class="bi bi-plus-lg me-2"></i>Create Role
+        </a>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead style="background-color: #0A2647; color: white;">
+                        <tr>
+                            <th>Role Name</th>
+                            <th>Department</th>
+                            <th>Duration</th>
+                            <th>Pass %</th>
+                            <th>Questions</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var role in Model)
+                        {
+                            <tr>
+                                <td><strong>@role.RoleName</strong></td>
+                                <td>@role.Department</td>
+                                <td>@role.Duration min</td>
+                                <td>@role.PassingPercentage%</td>
+                                <td>@role.TotalQuestions</td>
+                                <td>
+                                    <span class="badge bg-@(role.IsActive ? "success" : "secondary")">
+                                        @(role.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="/Admin/EditJobRole/@role.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form asp-action="ToggleJobRole" asp-route-id="@role.Id" method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-outline-@(role.IsActive ? "warning" : "success")">
+                                            <i class="bi bi-@(role.IsActive ? "pause" : "play")"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

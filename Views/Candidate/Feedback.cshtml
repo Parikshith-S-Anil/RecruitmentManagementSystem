@@ -1,0 +1,58 @@
+@model RecruitmentManagementSystem.ViewModels.FeedbackViewModel
+@{
+    ViewData["Title"] = "Feedback";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background-color: #0A2647;">
+                    <h4 class="mb-0"><i class="bi bi-star me-2"></i>Submit Feedback</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Feedback" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Rating</label>
+                            <div class="star-rating">
+                                @for (int i = 5; i >= 1; i--)
+                                {
+                                    <input type="radio" asp-for="Rating" value="@i" id="star@i" />
+                                    <label for="star@i" class="bi bi-star-fill" style="font-size: 2rem; cursor: pointer; color: #ddd;"></label>
+                                }
+                            </div>
+                            <span asp-validation-for="Rating" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Comments" class="form-label"></label>
+                            <textarea asp-for="Comments" class="form-control" rows="4" placeholder="Share your experience..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Suggestions" class="form-label"></label>
+                            <textarea asp-for="Suggestions" class="form-control" rows="3" placeholder="Any suggestions for improvement..."></textarea>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn text-white" style="background-color: #0A2647;">
+                                <i class="bi bi-send me-2"></i>Submit Feedback
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <style>
+        .star-rating input { display: none; }
+        .star-rating label { float: right; }
+        .star-rating input:checked ~ label, .star-rating label:hover, .star-rating label:hover ~ label { color: #ffc107 !important; }
+    </style>
+}

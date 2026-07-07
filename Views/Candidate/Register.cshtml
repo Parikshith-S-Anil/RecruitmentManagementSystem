@@ -1,0 +1,443 @@
+@model RecruitmentManagementSystem.ViewModels.CandidateRegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+    var jobRoles = ViewBag.JobRoles as List<RecruitmentManagementSystem.ViewModels.JobRoleViewModel>;
+}
+
+@section Styles {
+    <style>
+        .auth-wrapper {
+            min-height: calc(100vh - 80px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81, #0f172a);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            position: relative;
+            overflow: hidden;
+            padding: 3rem 1rem;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .auth-wrapper::before,
+        .auth-wrapper::after {
+            content: '';
+            position: absolute;
+            width: 50vw;
+            height: 50vw;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.3;
+            animation: float 12s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        .auth-wrapper::before {
+            background: #38bdf8;
+            top: -20vw;
+            right: -10vw;
+        }
+
+        .auth-wrapper::after {
+            background: #818cf8;
+            bottom: -20vw;
+            left: -10vw;
+            animation-delay: -6s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-5vw, 5vw) scale(1.1); }
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 850px;
+            z-index: 1;
+            padding: 3rem;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .auth-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.5);
+            transform: rotate(-5deg);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .auth-card:hover .auth-icon {
+            transform: rotate(5deg) scale(1.1);
+        }
+
+        .auth-header h3 {
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .auth-header p {
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        /* Form Controls */
+        .form-label {
+            color: #cbd5e1;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-control, .form-select {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control[type="file"] {
+            padding: 0.6rem 1rem;
+            color: #cbd5e1;
+        }
+        
+        .form-control[type="file"]::file-selector-button {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            margin-right: 1rem;
+            transition: all 0.2s;
+        }
+        
+        .form-control[type="file"]::file-selector-button:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23cbd5e1' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 16px 12px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(15, 23, 42, 0.6);
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+            color: #fff;
+        }
+        
+        .form-select option {
+            background-color: #1e293b;
+            color: #fff;
+        }
+
+        .form-control::placeholder {
+            color: #64748b;
+        }
+
+        .input-group-custom {
+            position: relative;
+        }
+        
+        .input-group-custom .icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            pointer-events: none;
+            transition: color 0.3s;
+        }
+        
+        .input-group-custom .form-control {
+            padding-left: 2.75rem;
+        }
+        
+        .input-group-custom .form-control:focus ~ .icon {
+            color: #38bdf8;
+        }
+
+        .auth-btn {
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 14px;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 60%);
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.3s ease;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(56, 189, 248, 0.4);
+            color: white;
+        }
+        
+        .auth-btn:hover::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .auth-links {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.95rem;
+            color: #94a3b8;
+        }
+
+        .auth-links a {
+            color: #38bdf8;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+            margin-left: 0.5rem;
+        }
+
+        .auth-links a:hover {
+            color: #bae6fd;
+            text-decoration: underline;
+        }
+
+        .text-danger { color: #f87171 !important; font-size: 0.85rem; margin-top: 0.25rem; display: block; }
+        .validation-summary-errors {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            color: #f87171;
+        }
+        .validation-summary-errors ul { margin-bottom: 0; padding-left: 1.25rem; }
+        
+        /* Section Dividers */
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 1.5rem;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+            margin-left: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .auth-card { padding: 2rem; }
+            .auth-wrapper { padding: 1.5rem 1rem; }
+        }
+    </style>
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card animate-fade-in">
+        <div class="auth-header">
+            <div class="auth-icon">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+            <h3>Create an Account</h3>
+            <p>Join our platform and start your journey</p>
+        </div>
+
+        <form asp-action="Register" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <div class="section-title">Account Details</div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="FullName" class="form-label">Full Name</label>
+                    <div class="input-group-custom">
+                        <input asp-for="FullName" class="form-control" placeholder="John Doe" />
+                        <i class="bi bi-person icon"></i>
+                    </div>
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Email" class="form-label">Email Address</label>
+                    <div class="input-group-custom">
+                        <input asp-for="Email" class="form-control" placeholder="john@example.com" />
+                        <i class="bi bi-envelope icon"></i>
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Password" class="form-label">Password</label>
+                    <div class="input-group-custom">
+                        <input asp-for="Password" class="form-control" placeholder="••••••••" />
+                        <i class="bi bi-lock icon"></i>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ConfirmPassword" class="form-label">Confirm Password</label>
+                    <div class="input-group-custom">
+                        <input asp-for="ConfirmPassword" class="form-control" placeholder="••••••••" />
+                        <i class="bi bi-check2-circle icon"></i>
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="section-title mt-4">Personal & Contact Info</div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="MobileNumber" class="form-label">Mobile Number</label>
+                    <div class="input-group-custom">
+                        <input asp-for="MobileNumber" class="form-control" placeholder="+1 (555) 000-0000" />
+                        <i class="bi bi-telephone icon"></i>
+                    </div>
+                    <span asp-validation-for="MobileNumber" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Place" class="form-label">Location / Place</label>
+                    <div class="input-group-custom">
+                        <input asp-for="Place" class="form-control" placeholder="City, Country" />
+                        <i class="bi bi-geo-alt icon"></i>
+                    </div>
+                    <span asp-validation-for="Place" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="section-title mt-4">Academic Background</div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="CollegeName" class="form-label">College / University</label>
+                    <div class="input-group-custom">
+                        <input asp-for="CollegeName" class="form-control" placeholder="University Name" />
+                        <i class="bi bi-building icon"></i>
+                    </div>
+                    <span asp-validation-for="CollegeName" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Degree" class="form-label">Degree</label>
+                    <div class="input-group-custom">
+                        <input asp-for="Degree" class="form-control" placeholder="B.S. Computer Science" />
+                        <i class="bi bi-mortarboard icon"></i>
+                    </div>
+                    <span asp-validation-for="Degree" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="CGPA" class="form-label">CGPA</label>
+                    <div class="input-group-custom">
+                        <input asp-for="CGPA" class="form-control" step="0.01" placeholder="0.00" />
+                        <i class="bi bi-star icon"></i>
+                    </div>
+                    <span asp-validation-for="CGPA" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="GraduationYear" class="form-label">Graduation Year</label>
+                    <div class="input-group-custom">
+                        <input asp-for="GraduationYear" class="form-control" placeholder="YYYY" />
+                        <i class="bi bi-calendar3 icon"></i>
+                    </div>
+                    <span asp-validation-for="GraduationYear" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="JobRoleId" class="form-label">Applied Position</label>
+                    <select asp-for="JobRoleId" class="form-select">
+                        <option value="">Select Position</option>
+                        @if (jobRoles != null)
+                        {
+                            foreach (var role in jobRoles)
+                            {
+                                <option value="@role.Id">@role.RoleName</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="JobRoleId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-4 mt-2">
+                <label asp-for="Resume" class="form-label">Upload Resume <span class="text-muted small">(PDF, DOC, DOCX)</span></label>
+                <div class="input-group-custom">
+                    <input asp-for="Resume" class="form-control" accept=".pdf,.doc,.docx" />
+                    <i class="bi bi-file-earmark-text icon" style="z-index: 2;"></i>
+                </div>
+                <span asp-validation-for="Resume" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="auth-btn mt-2">
+                <i class="bi bi-person-plus-fill me-2"></i> Create Account
+            </button>
+
+            <div class="auth-links">
+                Already registered? <a href="/Account/Login">Sign in here</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

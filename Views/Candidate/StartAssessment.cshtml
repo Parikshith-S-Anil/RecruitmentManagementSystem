@@ -1,0 +1,482 @@
+@model RecruitmentManagementSystem.ViewModels.AssessmentViewModel
+@{
+    ViewData["Title"] = "Online Assessment";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Online Assessment - @Model.RoleName</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        :root { --dark-blue: #0F172A; --sky-blue: #38BDF8; }
+        body { background: #f5f5f5; overflow: hidden; }
+        .timer-bar { background: var(--dark-blue); color: white; padding: 10px 20px; position: fixed; top: 0; width: 100%; z-index: 1000; }
+        .timer-bar .timer { font-size: 1.5rem; font-weight: bold; }
+        .main-container { margin-top: 70px; height: calc(100vh - 120px); display: flex; }
+        .question-area { flex: 1; padding: 20px; overflow-y: auto; }
+        .question-card { background: white; border-radius: 10px; padding: 30px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .option { padding: 12px 15px; margin: 8px 0; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+        .option:hover { border-color: var(--sky-blue); background: #f0f8ff; }
+        .option.selected { border-color: var(--dark-blue); background: #e8f0fe; }
+        .option input[type="radio"] { margin-right: 10px; }
+        .nav-panel { width: 280px; background: white; padding: 20px; border-left: 1px solid #ddd; overflow-y: auto; }
+        .nav-panel h6 { color: var(--dark-blue); margin-bottom: 15px; }
+        .q-btn { width: 45px; height: 45px; margin: 5px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+        .q-btn.not-visited { background: #fff; border: 2px solid #ddd; color: #333; }
+        .q-btn.visited { background: #fff3cd; border: 2px solid #ffc107; color: #333; }
+        .q-btn.answered { background: #28a745; color: white; }
+        .q-btn.skipped { background: #dc3545; color: white; }
+        .q-btn.current { border: 3px solid var(--sky-blue); transform: scale(1.1); }
+        .bottom-bar { position: fixed; bottom: 0; width: 100%; background: white; padding: 15px 20px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 1000; }
+        .legend { display: flex; gap: 15px; font-size: 0.85rem; }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .legend-color { width: 15px; height: 15px; border-radius: 3px; display: inline-block; }
+        /* Warning modal styling */
+        .violation-modal .modal-content {
+            border: none;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+        }
+        .violation-modal .modal-header {
+            border: none;
+            padding: 1.5rem 1.5rem 0.5rem;
+            justify-content: center;
+        }
+        .violation-modal .modal-body {
+            text-align: center;
+            padding: 1rem 2rem 1.5rem;
+        }
+        .violation-modal .modal-footer {
+            border: none;
+            justify-content: center;
+            padding: 0 2rem 1.5rem;
+        }
+        .violation-modal .violation-icon {
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        .violation-modal .violation-icon.warning-level {
+            background: #FEF3C7; color: #D97706;
+        }
+        .violation-modal .violation-icon.danger-level {
+            background: #FEE2E2; color: #DC2626;
+        }
+        .violation-modal .violation-icon.critical-level {
+            background: #FEE2E2; color: #991B1B;
+            animation: pulseDanger 1s ease-in-out infinite;
+        }
+        @@keyframes pulseDanger {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+            50% { box-shadow: 0 0 0 16px rgba(220, 38, 38, 0); }
+        }
+        .violation-modal .violation-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .violation-modal .violation-title.text-warning { color: #D97706; }
+        .violation-modal .violation-title.text-danger { color: #DC2626; }
+        .violation-modal .violation-title.text-critical { color: #991B1B; }
+        .violation-modal .violation-desc { color: #64748B; font-size: 0.9rem; margin-bottom: 0.25rem; }
+        .violation-modal .violation-count {
+            font-size: 0.85rem; font-weight: 600; padding: 4px 14px; border-radius: 20px; display: inline-block; margin-top: 0.5rem;
+        }
+        .violation-modal .violation-count.remaining { background: #FEF3C7; color: #92400E; }
+        .violation-modal .violation-count.final { background: #FEE2E2; color: #991B1B; }
+        .violation-modal .btn-violation {
+            border-radius: 10px; padding: 10px 32px; font-weight: 600; border: none; transition: all 0.2s; min-width: 140px;
+        }
+        .violation-modal .btn-violation-warning { background: #D97706; color: #fff; }
+        .violation-modal .btn-violation-warning:hover { background: #B45309; color: #fff; }
+        .violation-modal .btn-violation-danger { background: #DC2626; color: #fff; }
+        .violation-modal .btn-violation-danger:hover { background: #B91C1C; color: #fff; }
+        .violation-modal .btn-violation:active { transform: scale(0.97); }
+        .violation-modal .progress-bar-threat {
+            height: 4px; border-radius: 2px; margin: 0 2rem 0.5rem;
+            background: #E2E8F0; overflow: hidden;
+        }
+        .violation-modal .progress-bar-threat .fill {
+            height: 100%; border-radius: 2px; transition: width 0.5s, background 0.5s;
+        }
+        @@media (max-width: 768px) { .nav-panel { width: 100%; position: fixed; bottom: 70px; height: 200px; } }
+    </style>
+</head>
+<body>
+    <div class="timer-bar d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-person-circle me-2"></i>@Model.CandidateName</span>
+        <span><i class="bi bi-briefcase me-2"></i>@Model.RoleName</span>
+        <span class="timer" id="timer"><i class="bi bi-clock me-2"></i><span id="minutes">@Model.Duration</span>:<span id="seconds">00</span></span>
+    </div>
+
+    <div class="main-container">
+        <div class="question-area" id="questionArea">
+            <div class="question-card" id="questionContainer">
+                <div id="questionContent"></div>
+            </div>
+        </div>
+
+        <div class="nav-panel">
+            <h6><i class="bi bi-grid-3x3-gap-fill me-2"></i>Question Navigator</h6>
+            <div class="mb-3">
+                <small class="text-muted">Question <span id="currentQNum">1</span> of @Model.TotalQuestions</small>
+            </div>
+            <div id="questionNav" class="d-flex flex-wrap">
+                @for (int i = 0; i < Model.TotalQuestions; i++)
+                {
+                    <button class="q-btn not-visited" data-index="@i" onclick="jumpToQuestion(@i)">@(i + 1)</button>
+                }
+            </div>
+            <hr />
+            <div class="legend">
+                <span class="legend-item"><span class="legend-color" style="background:#ddd"></span> Not Visited</span>
+                <span class="legend-item"><span class="legend-color" style="background:#fff3cd"></span> Visited</span>
+                <span class="legend-item"><span class="legend-color" style="background:#28a745"></span> Answered</span>
+                <span class="legend-item"><span class="legend-color" style="background:#dc3545"></span> Skipped</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-bar">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <button class="btn btn-outline-secondary" onclick="prevQuestion()" id="prevBtn">
+                    <i class="bi bi-chevron-left"></i> Previous
+                </button>
+                <button class="btn btn-outline-secondary" onclick="nextQuestion()" id="nextBtn">
+                    Next <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+            <div>
+                <button class="btn btn-success" onclick="submitAssessment()" id="submitBtn">
+                    <i class="bi bi-check-lg"></i> Submit Assessment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Warning Modal -->
+    <div class="modal fade violation-modal" id="violationModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="violation-icon" id="violationIcon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div class="violation-title" id="violationTitle">Warning</div>
+                    <div class="violation-desc" id="violationDesc"></div>
+                    <div class="progress-bar-threat">
+                        <div class="fill" id="threatBar" style="width: 0%"></div>
+                    </div>
+                    <div class="violation-count remaining" id="violationCount"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-violation" id="violationBtn" data-bs-dismiss="modal">
+                        I Understand
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Termination Modal -->
+    <div class="modal fade violation-modal" id="terminationModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="violation-icon critical-level">
+                        <i class="bi bi-shield-x"></i>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div class="violation-title text-critical" id="termTitle">Assessment Terminated</div>
+                    <div class="violation-desc" id="termDesc">Your assessment has been terminated due to multiple policy violations.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-violation btn-violation-danger" id="termBtn" onclick="redirectToPortal()">
+                        <i class="bi bi-box-arrow-right me-1"></i> Go to Portal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const questions = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Questions));
+        const totalQuestions = @Model.TotalQuestions;
+        const assessmentId = @Model.AssessmentId;
+        const duration = @Model.Duration;
+        const questionStates = new Array(totalQuestions).fill('not-visited');
+
+        let currentIndex = 0;
+        let timerInterval;
+        let timeRemaining = duration * 60;
+        let isTerminated = false;
+        let securityActive = true;
+
+        const violationModalEl = document.getElementById('violationModal');
+        const terminationModalEl = document.getElementById('terminationModal');
+        const violationModal = new bootstrap.Modal(violationModalEl, { backdrop: 'static', keyboard: false });
+        const terminationModal = new bootstrap.Modal(terminationModalEl, { backdrop: 'static', keyboard: false });
+
+        function initAssessment() {
+            showQuestion(0);
+            startTimer();
+            setupSecurity();
+        }
+
+        function showQuestion(index) {
+            const q = questions[index];
+            const navBtns = document.querySelectorAll('.q-btn');
+            navBtns.forEach((btn, i) => {
+                btn.classList.remove('current');
+                if (i === index) btn.classList.add('current');
+            });
+
+            if (questionStates[index] === 'not-visited') {
+                questionStates[index] = 'visited';
+                updateNavButton(index, 'visited');
+            }
+
+            document.getElementById('currentQNum').textContent = index + 1;
+
+            const html = `
+                <h5 class="mb-4">Question ${index + 1}:</h5>
+                <p class="lead">${q.QuestionText}</p>
+                <div class="options">
+                    <div class="option ${q.SelectedAnswer === 'A' ? 'selected' : ''}" onclick="selectOption('A')">
+                        <input type="radio" name="answer" value="A" ${q.SelectedAnswer === 'A' ? 'checked' : ''}> A. ${q.OptionA}
+                    </div>
+                    <div class="option ${q.SelectedAnswer === 'B' ? 'selected' : ''}" onclick="selectOption('B')">
+                        <input type="radio" name="answer" value="B" ${q.SelectedAnswer === 'B' ? 'checked' : ''}> B. ${q.OptionB}
+                    </div>
+                    <div class="option ${q.SelectedAnswer === 'C' ? 'selected' : ''}" onclick="selectOption('C')">
+                        <input type="radio" name="answer" value="C" ${q.SelectedAnswer === 'C' ? 'checked' : ''}> C. ${q.OptionC}
+                    </div>
+                    <div class="option ${q.SelectedAnswer === 'D' ? 'selected' : ''}" onclick="selectOption('D')">
+                        <input type="radio" name="answer" value="D" ${q.SelectedAnswer === 'D' ? 'checked' : ''}> D. ${q.OptionD}
+                    </div>
+                </div>
+            `;
+            document.getElementById('questionContent').innerHTML = html;
+
+            document.getElementById('prevBtn').disabled = index === 0;
+            document.getElementById('nextBtn').disabled = index === totalQuestions - 1;
+        }
+
+        function selectOption(option) {
+            document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            document.querySelectorAll('.option input').forEach(i => i.checked = false);
+            event.currentTarget.classList.add('selected');
+            event.currentTarget.querySelector('input').checked = true;
+
+            questions[currentIndex].SelectedAnswer = option;
+            questionStates[currentIndex] = 'answered';
+            updateNavButton(currentIndex, 'answered');
+            saveAnswer(option);
+        }
+
+        function saveAnswer(answer) {
+            fetch('/Candidate/SaveAnswer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    assessmentId: assessmentId,
+                    questionId: questions[currentIndex].QuestionId,
+                    selectedAnswer: answer
+                })
+            });
+        }
+
+        function prevQuestion() { if (currentIndex > 0) { currentIndex--; showQuestion(currentIndex); } }
+        function nextQuestion() { if (currentIndex < totalQuestions - 1) { currentIndex++; showQuestion(currentIndex); } }
+        function jumpToQuestion(index) { currentIndex = index; showQuestion(index); }
+
+        function updateNavButton(index, state) {
+            const btns = document.querySelectorAll('.q-btn');
+            if (state === 'answered') {
+                btns[index].className = 'q-btn answered';
+            } else if (state === 'visited') {
+                btns[index].className = 'q-btn visited';
+            }
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                const mins = Math.floor(timeRemaining / 60);
+                const secs = timeRemaining % 60;
+                document.getElementById('minutes').textContent = String(mins).padStart(2, '0');
+                document.getElementById('seconds').textContent = String(secs).padStart(2, '0');
+
+                if (timeRemaining <= 300) {
+                    document.querySelector('.timer-bar').style.background = '#dc3545';
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitAssessment();
+                }
+            }, 1000);
+        }
+
+        function submitAssessment() {
+            if (confirm('Are you sure you want to submit the assessment?')) {
+                clearInterval(timerInterval);
+                document.getElementById('submitBtn').disabled = true;
+                fetch('/Candidate/SubmitAssessment?assessmentId=' + assessmentId, { method: 'POST' })
+                    .then(() => { window.location.href = '/Candidate/Result?assessmentId=' + assessmentId; });
+            }
+        }
+
+        function showWarningModal(warningCount, violationType, remaining) {
+            const isLast = remaining <= 0;
+            const threatPercent = Math.min((warningCount / 3) * 100, 100);
+
+            document.getElementById('violationDesc').textContent = violationType;
+
+            const icon = document.getElementById('violationIcon');
+            const title = document.getElementById('violationTitle');
+            const count = document.getElementById('violationCount');
+            const bar = document.getElementById('threatBar');
+            const btn = document.getElementById('violationBtn');
+
+            if (isLast) {
+                icon.className = 'violation-icon critical-level';
+                icon.innerHTML = '<i class="bi bi-shield-x"></i>';
+                title.className = 'violation-title text-critical';
+                title.textContent = 'Final Warning!';
+                count.className = 'violation-count final';
+                count.textContent = 'Assessment will be terminated';
+                bar.style.background = '#DC2626';
+                bar.style.width = '100%';
+                btn.className = 'btn btn-violation btn-violation-danger';
+                btn.textContent = 'I Understand';
+            } else if (remaining <= 1) {
+                icon.className = 'violation-icon danger-level';
+                icon.innerHTML = '<i class="bi bi-exclamation-octagon"></i>';
+                title.className = 'violation-title text-danger';
+                title.textContent = 'Warning!';
+                count.className = 'violation-count remaining';
+                count.textContent = remaining + ' warning' + (remaining > 1 ? 's' : '') + ' remaining';
+                bar.style.background = '#DC2626';
+                bar.style.width = threatPercent + '%';
+                btn.className = 'btn btn-violation btn-violation-danger';
+                btn.textContent = 'I Understand';
+            } else {
+                icon.className = 'violation-icon warning-level';
+                icon.innerHTML = '<i class="bi bi-exclamation-triangle"></i>';
+                title.className = 'violation-title text-warning';
+                title.textContent = 'Warning!';
+                count.className = 'violation-count remaining';
+                count.textContent = remaining + ' warnings remaining';
+                bar.style.background = '#D97706';
+                bar.style.width = threatPercent + '%';
+                btn.className = 'btn btn-violation btn-violation-warning';
+                btn.textContent = 'I Understand';
+            }
+
+            violationModal.show();
+        }
+
+        function showTerminationModal(reason) {
+            document.getElementById('termDesc').textContent = reason || 'Your assessment has been terminated due to multiple policy violations.';
+            terminationModal.show();
+        }
+
+        function redirectToPortal() {
+            window.location.href = '/Candidate/Portal';
+        }
+
+        function setupSecurity() {
+            document.addEventListener('fullscreenchange', () => {
+                if (!document.fullscreenElement && !isTerminated && securityActive) {
+                    reportViolation('Full Screen Exit');
+                }
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && !isTerminated && securityActive) {
+                    reportViolation('Tab Switch');
+                }
+            });
+
+            let blurTimeout = null;
+            window.addEventListener('blur', () => {
+                if (!isTerminated && securityActive) {
+                    blurTimeout = setTimeout(() => {
+                        if (!isTerminated && securityActive) {
+                            reportViolation('Window Minimize');
+                        }
+                    }, 500);
+                }
+            });
+            window.addEventListener('focus', () => {
+                if (blurTimeout) { clearTimeout(blurTimeout); blurTimeout = null; }
+            });
+
+            document.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                if (!isTerminated && securityActive) reportViolation('Right Click');
+            });
+
+            document.addEventListener('copy', (e) => {
+                e.preventDefault();
+                if (!isTerminated && securityActive) reportViolation('Copy Attempt');
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J'))) {
+                    e.preventDefault();
+                }
+            });
+
+            function reportViolation(type) {
+                if (isTerminated || !securityActive) return;
+                securityActive = false;
+
+                fetch('/Candidate/ReportViolation', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        assessmentId: assessmentId,
+                        warningCount: 0,
+                        violationType: type,
+                        isTerminated: false
+                    })
+                }).then(r => r.json()).then(data => {
+                    const remaining = 3 - data.warningCount;
+
+                    if (data.isTerminated) {
+                        isTerminated = true;
+                        showTerminationModal(data.terminationReason || 'Assessment terminated due to policy violations.');
+                    } else {
+                        showWarningModal(data.warningCount, type, remaining);
+                        violationModalEl.addEventListener('hidden.bs.modal', () => {
+                            securityActive = true;
+                        }, { once: true });
+                    }
+                }).catch(() => {
+                    securityActive = true;
+                });
+            }
+        }
+
+        window.onload = function() {
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+            initAssessment();
+        };
+    </script>
+</body>
+</html>

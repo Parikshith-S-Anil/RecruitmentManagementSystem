@@ -1,0 +1,48 @@
+@model RecruitmentManagementSystem.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background-color: #0A2647;">
+                    <h4 class="mb-0"><i class="bi bi-person-circle me-2"></i>My Profile</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            <div class="profile-photo">
+                                <i class="bi bi-person-circle" style="font-size: 6rem; color: #0A2647;"></i>
+                            </div>
+                            <h5>@Model.FullName</h5>
+                            <span class="badge bg-info">@Model.Status</span>
+                        </div>
+                        <div class="col-md-8">
+                            <table class="table table-bordered">
+                                <tr><th>Email</th><td>@Model.Email</td></tr>
+                                <tr><th>Phone</th><td>@Model.MobileNumber</td></tr>
+                                <tr><th>Place</th><td>@Model.Place</td></tr>
+                                <tr><th>College</th><td>@Model.CollegeName</td></tr>
+                                <tr><th>Degree</th><td>@Model.Degree</td></tr>
+                                <tr><th>CGPA</th><td>@Model.CGPA</td></tr>
+                                <tr><th>Graduation Year</th><td>@Model.GraduationYear</td></tr>
+                                <tr><th>Applied Position</th><td>@Model.AppliedPosition</td></tr>
+                                @if (!string.IsNullOrEmpty(Model.ResumePath))
+                                {
+                                    <tr><th>Resume</th><td><a href="@Model.ResumePath" target="_blank"><i class="bi bi-file-text me-2"></i>View Resume</a></td></tr>
+                                }
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="/Candidate/Portal" class="btn" style="background-color: #0A2647; color: white;">
+                        <i class="bi bi-arrow-left me-2"></i>Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

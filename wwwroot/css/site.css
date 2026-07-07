@@ -1,0 +1,233 @@
+:root {
+    --dark-blue: #0F172A;
+    --sky-blue: #38BDF8;
+    --grey: #94A3B8;
+    --grey-light: #F1F5F9;
+    --white: #FFFFFF;
+    --gradient-primary: linear-gradient(135deg, #0F172A, #1E293B);
+    --gradient-accent: linear-gradient(135deg, #38BDF8, #7DD3FC);
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+    --shadow-md: 0 4px 20px rgba(15, 23, 42, 0.1);
+    --shadow-lg: 0 8px 40px rgba(15, 23, 42, 0.12);
+    --radius: 12px;
+    --radius-lg: 20px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--grey-light);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--dark-blue);
+}
+
+main { flex: 1; }
+
+/* ── Navbar ── */
+.navbar-custom {
+    background: var(--gradient-primary) !important;
+    box-shadow: 0 2px 20px rgba(15, 23, 42, 0.2);
+}
+.navbar-custom .navbar-brand {
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.5px;
+}
+.navbar-custom .nav-link {
+    color: rgba(255,255,255,0.85) !important;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+.navbar-custom .nav-link:hover,
+.navbar-custom .nav-link.active {
+    color: var(--white) !important;
+    background: rgba(255,255,255,0.1);
+}
+
+/* ── Cards ── */
+.card {
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s, box-shadow 0.2s;
+    background: var(--white);
+}
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+.card-header {
+    border-radius: var(--radius) var(--radius) 0 0 !important;
+    font-weight: 600;
+    border-bottom: none;
+}
+.card-header.bg-dark-blue { background: var(--dark-blue) !important; color: var(--white); }
+.card-header.bg-sky-blue { background: var(--sky-blue) !important; color: var(--white); }
+
+/* ── Futuristic Glass Card ── */
+.card-glass {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.3);
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+    border-radius: var(--radius-lg);
+}
+.card-glass:hover {
+    box-shadow: 0 12px 48px rgba(15, 23, 42, 0.12);
+}
+
+/* ── Buttons ── */
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 10px 24px;
+    transition: all 0.25s;
+    border: none;
+}
+.btn-dark-blue {
+    background: var(--gradient-primary);
+    color: var(--white);
+}
+.btn-dark-blue:hover {
+    background: var(--gradient-primary);
+    color: var(--white);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3);
+}
+.btn-sky-blue {
+    background: var(--gradient-accent);
+    color: var(--dark-blue);
+}
+.btn-sky-blue:hover {
+    background: var(--gradient-accent);
+    color: var(--dark-blue);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.4);
+}
+.btn-outline-sky {
+    border: 2px solid var(--sky-blue);
+    color: var(--sky-blue);
+    background: transparent;
+}
+.btn-outline-sky:hover {
+    background: var(--sky-blue);
+    color: var(--white);
+    transform: translateY(-2px);
+}
+
+/* ── Tables ── */
+.table thead th {
+    border-bottom: none;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+    padding: 14px 12px;
+}
+.table-dark-blue thead {
+    background: var(--dark-blue);
+    color: var(--white);
+}
+.table-dark-blue thead th { color: var(--white); }
+
+/* ── Badges ── */
+.badge {
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 8px;
+}
+.badge-sky { background: var(--sky-blue); color: var(--white); }
+.badge-grey { background: var(--grey); color: var(--white); }
+
+/* ── Form Controls ── */
+.form-control, .form-select {
+    border-radius: 10px;
+    border: 2px solid #E2E8F0;
+    padding: 10px 16px;
+    transition: all 0.3s;
+    font-size: 0.95rem;
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--sky-blue);
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+}
+
+/* ── Alerts ── */
+.alert {
+    border-radius: var(--radius);
+    border: none;
+}
+
+/* ── Footer ── */
+.footer-custom {
+    background: var(--dark-blue) !important;
+    color: rgba(255,255,255,0.8);
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+/* ── Dropdown ── */
+.dropdown-menu {
+    border: none;
+    box-shadow: var(--shadow-lg);
+    border-radius: var(--radius);
+    padding: 8px;
+}
+.dropdown-item {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+.dropdown-item:hover { background: var(--grey-light); }
+
+/* ── Progress ── */
+.progress {
+    border-radius: 10px;
+    background: #E2E8F0;
+}
+.progress-bar { border-radius: 10px; font-weight: 600; }
+
+/* ── Misc ── */
+.text-dark-blue { color: var(--dark-blue) !important; }
+.text-sky-blue { color: var(--sky-blue) !important; }
+.text-grey { color: var(--grey) !important; }
+.bg-dark-blue { background-color: var(--dark-blue) !important; }
+.bg-sky-blue { background-color: var(--sky-blue) !important; }
+.bg-grey-light { background-color: var(--grey-light) !important; }
+
+.gradient-text {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.page-link { border-radius: 8px !important; margin: 0 2px; }
+.modal-content { border: none; border-radius: var(--radius-lg); }
+.list-group-item { border: none; margin-bottom: 5px; border-radius: 8px !important; }
+
+/* ── Animations ── */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeInUp 0.5s ease forwards; }
+
+@keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); }
+}
+.glow-sky { animation: pulse-glow 2s infinite; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .container-fluid { padding: 10px; }
+    .card-body { padding: 15px; }
+    .table-responsive { font-size: 0.85rem; }
+}

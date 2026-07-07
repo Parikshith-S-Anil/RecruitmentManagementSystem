@@ -1,0 +1,99 @@
+@model RecruitmentManagementSystem.ViewModels.RecruitmentInfoViewModel
+@{
+    ViewData["Title"] = "Welcome";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card-glass p-4 p-md-5 animate-fade-in text-center">
+                @if (!string.IsNullOrEmpty(Model.CompanyLogo))
+                {
+                    <div class="d-inline-flex align-items-center justify-content-center mb-3"
+                         style="background: var(--gradient-primary); border-radius: 12px; padding: 12px 28px;">
+                        <img src="@Model.CompanyLogo" alt="Company Logo"
+                             style="max-height: 45px; width: auto;"
+                             onerror="this.parentElement.style.display='none'">
+                    </div>
+                }
+                <h1 class="fw-bold text-dark-blue mb-1" style="font-size: 1.75rem;">@Model.CompanyName</h1>
+                <p class="text-grey mb-0" style="font-size: 0.95rem; line-height: 1.6;">
+                    @Model.CompanyIntroduction
+                </p>
+
+                <hr class="my-4" style="border-color: #E2E8F0;">
+
+                <h5 class="fw-bold mb-3 text-start">
+                    <i class="bi bi-briefcase me-2 text-sky-blue"></i>Open Positions
+                </h5>
+
+                @if (Model.AvailableRoles.Any())
+                {
+                    <div class="row g-3 text-start">
+                        @foreach (var role in Model.AvailableRoles)
+                        {
+                            <div class="col-md-6">
+                                <div class="card border-0 h-100" style="background: var(--grey-light); border-radius: 12px;">
+                                    <div class="card-body p-3">
+                                        <div class="d-flex justify-content-between align-items-start mb-1">
+                                            <h6 class="fw-bold mb-0 text-dark-blue">@role.RoleName</h6>
+                                            <span class="badge badge-sky">@role.Department</span>
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(role.Description))
+                                        {
+                                            <p class="small text-grey mb-2">@role.Description</p>
+                                        }
+                                        <div class="d-flex flex-wrap gap-2 small text-grey mb-3">
+                                            <span><i class="bi bi-clock me-1"></i>@role.Duration min</span>
+                                            <span><i class="bi bi-pie-chart me-1"></i>Pass: @role.PassingPercentage%</span>
+                                            <span><i class="bi bi-question-circle me-1"></i>@role.TotalQuestions Qs</span>
+                                        </div>
+                                        <a href="/Candidate/Register?roleId=@role.Id" class="btn btn-dark-blue btn-sm w-100">
+                                            <i class="bi bi-box-arrow-in-right me-1"></i>Apply
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox text-grey" style="font-size: 2rem;"></i>
+                        <p class="text-grey mb-0 mt-2">No open positions at the moment. Check back later.</p>
+                    </div>
+                }
+
+                <hr class="my-4" style="border-color: #E2E8F0;">
+
+                <div class="row g-3 text-start">
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-info-circle text-sky-blue flex-shrink-0 mt-1"></i>
+                            <div>
+                                <h6 class="fw-bold mb-0 small">Assessment</h6>
+                                <p class="text-grey small mb-0">@Model.AssessmentInfo</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-chat-dots text-dark-blue flex-shrink-0 mt-1"></i>
+                            <div>
+                                <h6 class="fw-bold mb-0 small">Interview</h6>
+                                <p class="text-grey small mb-0">@Model.InterviewProcessInfo</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                    <span class="badge bg-dark-blue"><i class="bi bi-wifi me-1"></i>Stable internet</span>
+                    <span class="badge bg-dark-blue"><i class="bi bi-layout-three-columns me-1"></i>No tab switch</span>
+                    <span class="badge bg-dark-blue"><i class="bi bi-hourglass-split me-1"></i>Auto-submit on expiry</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,69 @@
+@model List<RecruitmentManagementSystem.ViewModels.QuestionBankViewModel>
+@{
+    ViewData["Title"] = "Question Banks";
+    var jobRoles = ViewBag.JobRoles as List<RecruitmentManagementSystem.ViewModels.JobRoleViewModel>;
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 style="color: #0A2647;"><i class="bi bi-question-circle me-2"></i>Question Banks</h3>
+        <div>
+            <a href="/Admin/CreateQuestionBank" class="btn" style="background-color: #0A2647; color: white;">
+                <i class="bi bi-plus-lg me-2"></i>Create Question Bank
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <form method="get" class="row">
+                <div class="col-md-4">
+                    <select name="jobRoleId" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Roles</option>
+                        @if (jobRoles != null)
+                        {
+                            foreach (var r in jobRoles)
+                            {
+                                <option value="@r.Id" selected="@(Context.Request.Query["jobRoleId"] == r.Id.ToString())">@r.RoleName</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        @foreach (var qb in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow">
+                    <div class="card-header" style="background-color: @(qb.IsTechnical ? "#0A2647" : "#2EA3F2"); color: white;">
+                        <h5 class="mb-0">@qb.TopicName</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Role:</strong> @qb.JobRoleName</p>
+                        <p><strong>Type:</strong> @(qb.IsTechnical ? "Technical" : "Aptitude")</p>
+                        <p><strong>Questions:</strong> @qb.QuestionCount</p>
+                        <p><span class="badge bg-@(qb.IsActive ? "success" : "secondary")">@(qb.IsActive ? "Active" : "Inactive")</span></p>
+                        <p class="text-muted">@qb.Description</p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="/Admin/Questions?questionBankId=@qb.Id" class="btn btn-sm" style="background-color: #2EA3F2; color: white;">
+                            <i class="bi bi-eye me-1"></i> View Questions
+                        </a>
+                        <a href="/Admin/AddQuestion?questionBankId=@qb.Id" class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-plus"></i>
+                        </a>
+                        <a href="/Admin/BulkUpload?questionBankId=@qb.Id" class="btn btn-sm btn-outline-info">
+                            <i class="bi bi-upload"></i>
+                        </a>
+                        <a href="/Admin/ExportQuestionBank?questionBankId=@qb.Id" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-download"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

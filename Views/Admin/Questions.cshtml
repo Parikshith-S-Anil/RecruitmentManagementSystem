@@ -1,0 +1,143 @@
+@model List<RecruitmentManagementSystem.ViewModels.QuestionViewModel>
+@{
+    ViewData["Title"] = "Questions";
+    int qbId = ViewBag.QuestionBankId;
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 style="color: #0A2647;"><i class="bi bi-question-circle me-2"></i>Questions</h3>
+        <div>
+            <a href="/Admin/AddQuestion?questionBankId=@qbId" class="btn btn-dark-blue">
+                <i class="bi bi-plus-lg me-2"></i>Add Question
+            </a>
+            <a href="/Admin/BulkUpload?questionBankId=@qbId" class="btn btn-outline-sky">
+                <i class="bi bi-upload me-2"></i>Bulk Upload
+            </a>
+            <a href="/Admin/ExportQuestionBank?questionBankId=@qbId" class="btn btn-outline-success">
+                <i class="bi bi-download me-2"></i>Export
+            </a>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="mb-2">
+            <button id="deleteSelectedBtn" class="btn btn-danger btn-sm d-none" onclick="bulkDelete()">
+                <i class="bi bi-trash me-1"></i>Delete Selected (<span id="selectedCount">0</span>)
+            </button>
+        </div>
+    }
+
+    <div class="card shadow">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark-blue">
+                        <tr>
+                            @if (Model.Any())
+                            {
+                                <th style="width: 40px;">
+                                    <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)">
+                                </th>
+                            }
+                            <th>#</th>
+                            <th>Question</th>
+                            <th>Options</th>
+                            <th>Answer</th>
+                            <th>Marks</th>
+                            <th>Difficulty</th>
+                            <th style="width: 100px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            var q = Model[i];
+                            <tr>
+                                <td>
+                                    <input type="checkbox" class="question-checkbox" value="@q.QuestionId" onchange="updateDeleteBtn()">
+                                </td>
+                                <td>@(i + 1)</td>
+                                <td>@q.QuestionText</td>
+                                <td>
+                                    <small>A: @q.OptionA<br/>B: @q.OptionB<br/>C: @q.OptionC<br/>D: @q.OptionD</small>
+                                </td>
+                                <td><span class="badge bg-success">@q.SelectedAnswer</span></td>
+                                <td>@q.Marks</td>
+                                <td><span class="badge bg-info">@q.DifficultyLevel</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteQuestion(@q.QuestionId)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-inbox text-grey" style="font-size: 3rem;"></i>
+            <p class="text-grey mt-2">No questions in this bank yet.</p>
+            <a href="/Admin/AddQuestion?questionBankId=@qbId" class="btn btn-dark-blue">
+                <i class="bi bi-plus-lg me-2"></i>Add First Question
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function deleteQuestion(id) {
+            if (!confirm('Delete this question?')) return;
+            fetch('/Admin/DeleteQuestion/' + id, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': $('input[name="__RequestVerificationToken"]').val() }
+            })
+            .then(() => location.reload())
+            .catch(() => location.reload());
+        }
+
+        function toggleSelectAll(master) {
+            document.querySelectorAll('.question-checkbox').forEach(cb => cb.checked = master.checked);
+            updateDeleteBtn();
+        }
+
+        function updateDeleteBtn() {
+            var checked = document.querySelectorAll('.question-checkbox:checked');
+            var btn = document.getElementById('deleteSelectedBtn');
+            if (checked.length > 0) {
+                btn.classList.remove('d-none');
+                document.getElementById('selectedCount').textContent = checked.length;
+            } else {
+                btn.classList.add('d-none');
+            }
+        }
+
+        function bulkDelete() {
+            var checked = document.querySelectorAll('.question-checkbox:checked');
+            var ids = Array.from(checked).map(cb => parseInt(cb.value));
+            if (ids.length === 0) return;
+            if (!confirm('Delete ' + ids.length + ' selected question(s)?')) return;
+
+            fetch('/Admin/DeleteQuestions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': $('input[name="__RequestVerificationToken"]').val()
+                },
+                body: JSON.stringify(ids)
+            })
+            .then(r => r.json())
+            .then(d => {
+                if (d.success) location.reload();
+                else alert(d.message);
+            });
+        }
+    </script>
+}

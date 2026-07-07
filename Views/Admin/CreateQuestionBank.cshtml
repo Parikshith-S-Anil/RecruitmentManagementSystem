@@ -1,0 +1,57 @@
+@model RecruitmentManagementSystem.ViewModels.QuestionBankViewModel
+@{
+    ViewData["Title"] = "Create Question Bank";
+    var jobRoles = ViewBag.JobRoles as List<RecruitmentManagementSystem.ViewModels.JobRoleViewModel>;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background-color: #0A2647;">
+                    <h4 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Create Question Bank</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="CreateQuestionBank" method="post">
+                        <div class="mb-3">
+                            <label asp-for="TopicName" class="form-label"></label>
+                            <input asp-for="TopicName" class="form-control" />
+                            <span asp-validation-for="TopicName" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="JobRoleId" class="form-label">Job Role</label>
+                                <select asp-for="JobRoleId" class="form-select">
+                                    <option value="">Select Role</option>
+                                    @if (jobRoles != null)
+                                    {
+                                        foreach (var r in jobRoles)
+                                        {
+                                            <option value="@r.Id">@r.RoleName</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="IsTechnical" class="form-label">Question Type</label>
+                                <select asp-for="IsTechnical" class="form-select">
+                                    <option value="true">Technical</option>
+                                    <option value="false">Aptitude</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn text-white" style="background-color: #0A2647;">
+                                <i class="bi bi-save me-2"></i>Create
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

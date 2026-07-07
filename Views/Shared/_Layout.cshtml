@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Recruitment Management System</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="/">
+                    <i class="bi bi-people-fill me-2"></i>Recruitment System
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            @if (User.IsInRole("SuperAdmin") || User.IsInRole("HRAdmin") || User.IsInRole("TechnicalAdmin"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="/Admin/Dashboard"><i class="bi bi-bar-chart me-2"></i>Overview</a></li>
+                                        <li><a class="dropdown-item" href="/Admin/RecruitmentPipeline"><i class="bi bi-diagram-3 me-2"></i>Pipeline</a></li>
+                                        <li><a class="dropdown-item" href="/Admin/AssessmentMonitoring"><i class="bi bi-eye me-2"></i>Monitoring</a></li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-briefcase me-1"></i>Jobs
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="/Admin/JobRoles"><i class="bi bi-list me-2"></i>All Roles</a></li>
+                                        <li><a class="dropdown-item" href="/Admin/CreateJobRole"><i class="bi bi-plus-circle me-2"></i>Create Role</a></li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-question-circle me-1"></i>Questions
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="/Admin/QuestionBanks"><i class="bi bi-collection me-2"></i>Question Banks</a></li>
+                                        <li><a class="dropdown-item" href="/Admin/CreateQuestionBank"><i class="bi bi-plus-circle me-2"></i>Create Bank</a></li>
+                                        <li><a class="dropdown-item" href="/Admin/BulkUpload"><i class="bi bi-upload me-2"></i>Bulk Upload</a></li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-people me-1"></i>Candidates
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="/Admin/Candidates"><i class="bi bi-person-lines-fill me-2"></i>All Candidates</a></li>
+                                        <li><a class="dropdown-item" href="/Admin/Interviews"><i class="bi bi-calendar me-2"></i>Interviews</a></li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-gear me-1"></i>Admin
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        @if (User.IsInRole("SuperAdmin"))
+                                        {
+                                            <li><a class="dropdown-item" href="/Admin/UserManagement"><i class="bi bi-shield me-2"></i>User Management</a></li>
+                                        }
+                                        <li><a class="dropdown-item" href="/Admin/SystemSettings"><i class="bi bi-sliders me-2"></i>Settings</a></li>
+                                        <li><a class="dropdown-item" href="/Admin/EmailTemplates"><i class="bi bi-envelope me-2"></i>Email Templates</a></li>
+                                        <li><a class="dropdown-item" href="/Admin/Feedbacks"><i class="bi bi-chat-dots me-2"></i>Feedbacks</a></li>
+                                        <li><a class="dropdown-item" href="/Admin/SendNotification"><i class="bi bi-bell me-2"></i>Send Notification</a></li>
+                                    </ul>
+                                </li>
+                            }
+                            else if (User.IsInRole("Interviewer"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" href="/Admin/Interviews"><i class="bi bi-calendar-check me-1"></i>Interviews</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="/Admin/Candidates"><i class="bi bi-people me-1"></i>Candidates</a>
+                                </li>
+                            }
+                            else if (User.IsInRole("Candidate"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" href="/Candidate/Portal"><i class="bi bi-person-circle me-1"></i>My Portal</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="/Candidate/Profile"><i class="bi bi-person-vcard me-1"></i>Profile</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="/Candidate/Feedback"><i class="bi bi-star me-1"></i>Feedback</a>
+                                </li>
+                            }
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" href="/"><i class="bi bi-house me-1"></i>Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/Candidate/Register"><i class="bi bi-person-plus me-1"></i>Register</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/Account/Login"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
+                            </li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-person-circle me-1"></i>@User.Identity.Name
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="dropdown-item p-0">
+                                            <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show m-3 mb-0 shadow-sm" role="alert">
+                <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show m-3 mb-0 shadow-sm" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Warning"] != null)
+        {
+            <div class="alert alert-warning alert-dismissible fade show m-3 mb-0 shadow-sm" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i>@TempData["Warning"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Info"] != null)
+        {
+            <div class="alert alert-info alert-dismissible fade show m-3 mb-0 shadow-sm" role="alert">
+                <i class="bi bi-info-circle me-2"></i>@TempData["Info"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="footer-custom border-top mt-4 py-3 text-white">
+        <div class="container-fluid text-center">
+            <p class="mb-0 small">
+                <i class="bi bi-c-circle me-1"></i> @DateTime.Now.Year Recruitment Management System. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
